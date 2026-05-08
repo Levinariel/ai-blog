@@ -1,0 +1,57 @@
+# AI Blog — Full Content Index
+
+> Extended index for AI agents. Each entry includes the canonical URL, a detailed description, tags, and the primary questions the article answers.
+
+---
+
+## /posts/what-is-prompt-engineering
+
+**Title:** What Is Prompt Engineering? A Complete Guide
+**Description:** Prompt engineering is the practice of designing and refining the text inputs given to large language models (LLMs) to produce more accurate, useful, or creative outputs. This guide covers definitions, core techniques (zero-shot, few-shot, chain-of-thought), common pitfalls, and practical examples.
+**Tags:** prompt engineering, LLMs, AI, natural language processing
+**Primary questions answered:**
+- What is prompt engineering?
+- How does few-shot prompting work?
+- What is chain-of-thought prompting?
+- What are common prompt engineering mistakes?
+- Does prompt engineering still matter with newer models?
+
+---
+
+## /posts/understanding-llm-context-windows
+
+**Title:** Understanding LLM Context Windows: Tokens, Limits, and Strategies
+**Description:** An LLM context window is the maximum amount of text — measured in tokens — that a model can process in a single interaction. This article explains how context windows work, why they matter, how different models compare, and what strategies developers use to manage them.
+**Tags:** LLMs, context windows, tokens, AI development, RAG
+**Primary questions answered:**
+- What is an LLM context window?
+- How many tokens is a context window?
+- What happens when you exceed the context window?
+- How do retrieval-augmented generation (RAG) systems help?
+- Which models have the largest context windows?
+
+---
+
+## /posts/how-ai-agents-make-decisions
+
+**Title:** How AI Agents Make Decisions: Perception, Reasoning, and Action
+**Description:** AI agents are autonomous systems that perceive their environment, reason over goals, and take actions to achieve them. This article breaks down the agent loop — observe, think, act — and explains the role of memory, tool use, and planning in modern AI agent architectures.
+**Tags:** AI agents, autonomous systems, tool use, reasoning, planning
+**Primary questions answered:**
+- How do AI agents work?
+- What is the agent loop (observe–think–act)?
+- What is the difference between reactive and deliberative agents?
+- How do AI agents use tools?
+- What memory types do AI agents have?
+
+---
+
+## /posts/example-post-1
+
+**Title:** Next.js Blog Theme Style Guide
+**Description:** Design standards reference for the blog: typography, spacing, color, buttons, and content voice guidelines.
+**Tags:** design, style guide, typography
+**Primary questions answered:**
+- What are the heading levels used on this blog?
+- How are code blocks formatted?
+- What image orientation is recommended?

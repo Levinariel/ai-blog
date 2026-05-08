@@ -11,13 +11,21 @@ import SEO from '../components/SEO';
 export default function Index({ posts, globalData }) {
   return (
     <Layout>
-      <SEO title={globalData.name} description={globalData.blogTitle} />
+      <SEO
+        title={globalData.blogTitle}
+        description={globalData.description}
+        canonicalUrl={globalData.siteUrl}
+        ogImage={globalData.ogImage}
+        siteUrl={globalData.siteUrl}
+        siteName={globalData.name}
+        twitterHandle={globalData.twitterHandle}
+      />
       <Header name={globalData.name} />
       <main className="w-full">
         <h1 className="mb-12 text-3xl text-center lg:text-5xl">
           {globalData.blogTitle}
         </h1>
-        <ul className="w-full">
+        <ul className="w-full" aria-label="Blog posts">
           {posts.map((post) => (
             <li
               key={post.filePath}
@@ -29,18 +37,34 @@ export default function Index({ posts, globalData }) {
                 className="block px-6 py-6 lg:py-10 lg:px-16 focus:outline-hidden focus:ring-4 focus:ring-primary/50"
               >
                 {post.data.date && (
-                  <p className="mb-3 font-bold uppercase opacity-60">
+                  <time
+                    dateTime={post.data.date}
+                    className="mb-3 font-bold uppercase opacity-60 block"
+                  >
                     {post.data.date}
-                  </p>
+                  </time>
                 )}
-                <h2 className="text-2xl md:text-3xl">
-                  {post.data.title}
-                </h2>
+                <h2 className="text-2xl md:text-3xl">{post.data.title}</h2>
                 {post.data.description && (
-                  <p className="mt-3 text-lg opacity-60">
-                    {post.data.description}
-                  </p>
+                  <p className="mt-3 text-lg opacity-60">{post.data.description}</p>
                 )}
+                {post.data.tags && (
+                  <ul aria-label="Tags" className="flex flex-wrap gap-2 mt-3">
+                    {post.data.tags.map((tag) => (
+                      <li
+                        key={tag}
+                        className="text-xs uppercase tracking-wide px-2 py-0.5 rounded bg-gray-200/50 dark:bg-gray-700/50 opacity-70"
+                      >
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex items-center gap-4 mt-2 text-sm opacity-50">
+                  {post.data.readingTime && (
+                    <span>{post.data.readingTime} min read</span>
+                  )}
+                </div>
                 <ArrowIcon className="mt-4" />
               </Link>
             </li>

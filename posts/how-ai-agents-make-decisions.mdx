@@ -1,0 +1,153 @@
+---
+title: "How AI Agents Make Decisions: Perception, Reasoning, and Action"
+description: >-
+  AI agents are autonomous systems that perceive inputs, reason over goals, and
+  take actions using tools. This article breaks down the agent loop, explains
+  memory types, tool use, and planning strategies in modern AI agent architectures.
+date: '2026-03-10'
+modified: '2026-05-08'
+author: "Jay Doe"
+tags:
+  - AI agents
+  - autonomous systems
+  - tool use
+  - reasoning
+  - planning
+faq:
+  - question: "What is an AI agent?"
+    answer: "An AI agent is an autonomous system that perceives its environment, reasons over a goal, and takes actions — often using external tools — to achieve that goal with minimal human intervention. Unlike a simple chatbot that responds once per message, an agent can chain multiple steps, use tools, and adapt based on intermediate results."
+  - question: "What is the agent loop?"
+    answer: "The agent loop is the core execution cycle of an AI agent: Observe (receive input or tool output), Think (reason about what to do next), Act (call a tool or produce output), and Repeat until the goal is achieved or a stopping condition is met."
+  - question: "What tools can AI agents use?"
+    answer: "AI agents can use any tool that has been exposed via a structured API: web search, code execution, file reading and writing, database queries, email and calendar access, external APIs, and even other AI models as sub-agents."
+  - question: "What is the difference between a reactive agent and a deliberative agent?"
+    answer: "A reactive agent maps observations directly to actions with no intermediate reasoning (stimulus → response). A deliberative agent maintains an internal world model and plans multi-step action sequences before acting. Most modern LLM agents are hybrid: they use LLM reasoning as a lightweight deliberation layer on top of reactive tool calls."
+  - question: "How do AI agents remember things?"
+    answer: "AI agents use four memory types: in-context memory (text in the active context window), external memory (vector databases, key-value stores), procedural memory (fine-tuned weights encoding behaviors), and episodic memory (logs of past interactions that can be retrieved and summarized)."
+---
+
+An AI agent is an autonomous system that perceives inputs, reasons over a goal, and takes actions — often using external tools — to make progress toward that goal without step-by-step human direction. Unlike a single-turn LLM response, an agent runs in a loop: observe, think, act, repeat. Understanding how this loop works is fundamental to building, deploying, or evaluating modern AI systems.
+
+## What Is an AI Agent?
+
+An **AI agent** is software that wraps a large language model with the ability to take actions in a loop until a goal is satisfied. The LLM provides the reasoning; the agent framework provides the scaffolding that connects reasoning to real-world actions.
+
+The defining characteristics that separate an agent from a standard chatbot are:
+- **Goal persistence**: the system works toward an objective across multiple steps
+- **Tool use**: the model can call external functions (search, code execution, APIs)
+- **Feedback integration**: the model observes tool outputs and adjusts its next action
+
+<Stat
+  value="62%"
+  label="of enterprise AI deployments in 2025 used agentic patterns (multi-step, tool-using systems) rather than single-turn chat interfaces"
+  source="McKinsey Global AI Survey 2025"
+/>
+
+## What Is the Agent Loop?
+
+The agent loop is the fundamental execution cycle. Every agent framework — LangChain, AutoGPT, CrewAI, Claude's tool-use API, OpenAI Assistants — implements some variation of this four-step cycle:
+
+### Step 1: Observe
+
+The agent receives input. This may be the original user goal, the output of a previous tool call, an error message, or an environmental event (a new email, a webhook, a scheduled trigger).
+
+### Step 2: Think (Reason)
+
+The LLM reasons over the current observation in light of its goal and memory. It decides:
+- Has the goal been achieved? If yes, produce the final answer.
+- What is the most useful next action?
+- Which tool should be called, with what arguments?
+
+This reasoning step is where chain-of-thought and structured output formats matter most.
+
+### Step 3: Act
+
+The agent executes the chosen action. This is typically a **tool call** — a structured function invocation with typed arguments. The tool executes (web search, code run, database query) and returns a result.
+
+### Step 4: Repeat
+
+The tool result is fed back into the context as a new observation. The loop continues until the agent produces a final answer or hits a stop condition (max steps, timeout, or explicit termination).
+
+<KeyTakeaway>
+The agent loop is simple in structure but difficult in practice. Most agent failures occur not because of poor reasoning but because of ambiguous goals at step 1, poorly designed tool interfaces at step 3, or missing stop conditions that cause infinite loops.
+</KeyTakeaway>
+
+## What Memory Types Do AI Agents Use?
+
+Memory is what separates an agent that can work on multi-day tasks from one that forgets everything between runs. Modern agent architectures recognize four distinct memory types:
+
+| Memory Type | Where It Lives | Persistence | Example |
+|---|---|---|---|
+| In-context | Active context window | Session only | Conversation history, current task state |
+| External | Vector DB / key-value store | Persistent | Saved notes, retrieved documents, past decisions |
+| Procedural | Model weights (fine-tuning) | Permanent | Learned domain skills, style preferences |
+| Episodic | Log storage + retrieval | Persistent | Records of past agent runs, lessons learned |
+
+Most production agents combine in-context memory (fast, reliable) with external memory (persistent, scalable) using a retrieval step to pull relevant past experience into the context window.
+
+<Stat
+  value="3–7×"
+  label="improvement in task completion rate for long-horizon tasks when agents are equipped with persistent external memory versus in-context memory alone"
+  source="Packer et al., MemGPT: Towards LLMs as Operating Systems (2023)"
+  sourceUrl="https://arxiv.org/abs/2310.08560"
+/>
+
+## How Do Agents Use Tools?
+
+Tools are the mechanism by which agents affect the world outside their context window. A tool is any function with:
+1. A **name** and **description** (so the LLM knows what it does)
+2. A **typed parameter schema** (so the LLM knows how to call it)
+3. A **return value** (which becomes the next observation in the loop)
+
+### Common Tool Categories
+
+**Information retrieval:**
+- Web search (Bing, Google, Perplexity)
+- Database queries (SQL, vector similarity)
+- Document reading (PDF, CSV, code files)
+
+**Computation and code:**
+- Python / JavaScript interpreters
+- Calculator and data analysis tools
+- Browser automation (Playwright, Puppeteer)
+
+**External systems:**
+- REST API calls
+- Email and calendar (read/write)
+- GitHub (issues, pull requests, commits)
+
+**Agent-to-agent:**
+- Spawning sub-agents to work on sub-tasks in parallel
+- Calling specialized agents (a "researcher" agent, a "coder" agent)
+
+<KeyTakeaway>
+Tool design is as important as model selection. A well-designed tool with clear descriptions and typed schemas dramatically reduces tool-call errors. The model relies entirely on the tool's description to decide when and how to use it — treat tool descriptions as the most important prompt you write.
+</KeyTakeaway>
+
+## What Is the Difference Between Reactive and Deliberative Agents?
+
+**Reactive agents** map observations directly to actions via learned rules or policies, with no intermediate representation of the world. They are fast, deterministic, and brittle — they fail when the situation doesn't match their training distribution.
+
+**Deliberative agents** build and maintain an internal model of the world, then plan a sequence of actions before executing. They are slower but more robust to novel situations.
+
+Modern LLM-based agents are **hybrid**:
+- The LLM provides lightweight deliberation (reasoning about what to do next)
+- Tool calls provide reactive execution (the actual action in the world)
+- The loop iterates until the internal model (the context window) converges on a solution
+
+This hybrid architecture is why LLM agents are far more capable than rule-based bots but still make reasoning errors that a pure planning system would avoid.
+
+## What Are the Key Failure Modes for AI Agents?
+
+Understanding where agents break down is as important as understanding how they work:
+
+- **Goal ambiguity**: underspecified goals cause agents to optimize for a proxy metric rather than the intended outcome
+- **Tool hallucination**: agents invoke tools with invalid arguments or invent tools that don't exist
+- **Compounding errors**: each step's error compounds in a multi-step loop; a 90% accuracy per step means 35% success over 10 steps
+- **Context overflow**: long-running agents fill their context window and begin losing task-critical information
+- **Infinite loops**: without robust stopping conditions, agents can loop indefinitely on unsolvable sub-problems
+
+<Stat
+  value="~35%"
+  label="task completion rate for a 10-step agent with 90% per-step accuracy — highlighting why reliability per step, not just total capability, determines real-world agent performance"
+/>

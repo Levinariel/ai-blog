@@ -1,0 +1,128 @@
+---
+title: "Understanding LLM Context Windows: Tokens, Limits, and Strategies"
+description: >-
+  An LLM context window is the maximum amount of text a model can process in a
+  single interaction. This article explains tokens, why context limits matter,
+  how different models compare, and what developers do when they hit the ceiling.
+date: '2026-02-20'
+modified: '2026-05-08'
+author: "Jay Doe"
+tags:
+  - LLMs
+  - context windows
+  - tokens
+  - AI development
+  - RAG
+faq:
+  - question: "What is an LLM context window?"
+    answer: "An LLM context window is the maximum amount of text — measured in tokens — that a model can process in a single interaction. Everything outside the context window is invisible to the model. For example, a 128K context window can hold roughly 96,000 words or about 300 pages of text."
+  - question: "What is a token in the context of LLMs?"
+    answer: "A token is the basic unit of text that an LLM processes. Roughly speaking, one token equals about 0.75 words in English. The word 'context' is one token; the word 'contextualization' might be split into 3–4 tokens depending on the tokenizer."
+  - question: "What happens when you exceed the context window?"
+    answer: "When input exceeds the context window, the model truncates the oldest content (in most implementations) or returns an error. The model has no memory of the truncated text — it behaves as if it never existed."
+  - question: "Which models have the largest context windows in 2025?"
+    answer: "As of 2025, Google Gemini 1.5 Pro supports 1 million tokens (~750,000 words), Anthropic Claude 3.5 supports 200K tokens, and OpenAI GPT-4o supports 128K tokens. Specialized long-context models can process even larger inputs."
+  - question: "What is retrieval-augmented generation (RAG) and how does it help with context limits?"
+    answer: "RAG is a technique where relevant content is retrieved from an external database and injected into the context window at query time, rather than including all documents upfront. This lets systems work with millions of documents without exceeding context limits."
+---
+
+An LLM context window is the maximum amount of text — measured in tokens — that a language model can see and reason over in a single interaction. It's the model's working memory: anything inside is fully visible; anything outside simply doesn't exist. Understanding context windows is essential for anyone building with or researching AI systems.
+
+## What Is an LLM Context Window?
+
+The **context window** is the bounded region of text that an LLM processes as a single unit. It includes everything the model can attend to: the system prompt, conversation history, retrieved documents, tool outputs, and the current user message.
+
+Context is measured in **tokens**, not words or characters. A token is approximately 0.75 words in English — so 1,000 tokens is roughly 750 words, or about 1.5 pages of typical prose.
+
+<Stat
+  value="~0.75 words"
+  label="per token on average in English. A 128K token context window holds approximately 96,000 words — or about 300 pages of text."
+/>
+
+The term "window" is precise: information outside it is completely inaccessible. The model cannot summarize, reference, or reason about anything that fell outside the window, even if it was part of an earlier message in a long conversation.
+
+## How Do Token Limits Differ Across Models?
+
+Context window sizes have grown dramatically since GPT-3's 4,096-token limit in 2020. Here's how major models compared as of early 2026:
+
+| Model | Context Window | Approximate Word Equivalent |
+|---|---|---|
+| Google Gemini 1.5 Pro | 1,000,000 tokens | ~750,000 words |
+| Anthropic Claude 3.5 | 200,000 tokens | ~150,000 words |
+| OpenAI GPT-4o | 128,000 tokens | ~96,000 words |
+| Meta Llama 3.1 (70B) | 128,000 tokens | ~96,000 words |
+| Mistral Large 2 | 128,000 tokens | ~96,000 words |
+
+Larger context windows don't automatically mean better performance. Research consistently shows that models perform less reliably on information placed in the **middle** of very long contexts — a phenomenon called the "lost in the middle" problem.
+
+<Stat
+  value="20–30%"
+  label="drop in retrieval accuracy when relevant information is placed in the middle versus the beginning or end of a long context"
+  source="Liu et al., Lost in the Middle: How Language Models Use Long Contexts (2023)"
+  sourceUrl="https://arxiv.org/abs/2307.03172"
+/>
+
+<KeyTakeaway>
+When working with long contexts, put the most critical information at the beginning or end of the context window. Content buried in the middle is reliably less attended to, regardless of model context size.
+</KeyTakeaway>
+
+## What Happens When You Exceed the Context Limit?
+
+When input exceeds the context window, the model or its API wrapper must handle the overflow. There are three common behaviors:
+
+### 1. Hard Truncation (Most Common)
+The API truncates input to fit the window, typically discarding the **oldest** tokens (the start of the conversation history). The model proceeds with no awareness of the dropped content — it cannot signal that it has forgotten something.
+
+### 2. API Error
+Some providers return a `context_length_exceeded` error instead of silently truncating. This gives the developer control but requires explicit handling logic.
+
+### 3. Sliding Window / Summarization
+More sophisticated systems use a sliding window that summarizes older conversation turns as the context fills. The summary replaces the raw transcript, preserving semantic continuity while freeing tokens.
+
+## How Do Developers Work Around Context Limits?
+
+### Retrieval-Augmented Generation (RAG)
+
+RAG is the dominant strategy for working with large document sets. Rather than embedding all documents in the context, a retrieval system (typically a vector database) fetches only the most relevant chunks at query time.
+
+**How it works:**
+1. Documents are split into chunks and embedded as vectors
+2. The user's query is embedded using the same model
+3. Semantically similar chunks are retrieved via cosine similarity
+4. Retrieved chunks are injected into the context window alongside the query
+
+This lets a system reason over millions of documents while only placing the relevant 2,000–5,000 tokens in context.
+
+### Hierarchical Summarization
+
+For tasks like legal document analysis or codebase review, hierarchical summarization generates progressively compressed summaries:
+- Individual sections → section summaries
+- Section summaries → document summary
+- Document summaries → corpus summary
+
+The model then reasons over summaries rather than raw text, fitting complex multi-document tasks into a single context window.
+
+### Prompt Compression
+
+Techniques like LLMLingua (Microsoft Research) compress prompts by identifying and removing low-information tokens — conjunctions, filler phrases, redundant context — reducing token count by 3–5× with minimal accuracy loss.
+
+<Stat
+  value="3–5×"
+  label="prompt compression ratio achievable with LLMLingua while retaining 90%+ task performance on common benchmarks"
+  source="Jiang et al., LLMLingua: Compressing Prompts for Accelerated Inference of LLMs (2023)"
+  sourceUrl="https://arxiv.org/abs/2310.05736"
+/>
+
+## Why Do Context Windows Cost More Tokens Than You Expect?
+
+Every token in the context window costs compute — both at input time (prefill) and during generation. In most API pricing models, input tokens and output tokens are billed separately, with input tokens costing less per unit but often consuming far more tokens in aggregate.
+
+Common token budget thieves:
+- **System prompts**: 200–2,000 tokens of boilerplate instructions
+- **Tool definitions**: Each function definition passed to the model consumes 50–200 tokens
+- **Conversation history**: Grows linearly with each turn; most implementations include all prior turns by default
+- **Retrieved document chunks**: RAG pipelines often inject 3,000–8,000 tokens of retrieved context per query
+
+<KeyTakeaway>
+For production systems, audit your token budget across system prompt, tool definitions, history, and retrieved context. In most multi-turn applications, conversation history is the largest uncontrolled variable and the first place to optimize.
+</KeyTakeaway>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# AI crawlers: see /llms.txt for curated content guidance
+# Sitemap: https://example.com/sitemap.xml

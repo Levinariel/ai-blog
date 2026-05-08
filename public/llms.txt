@@ -1,0 +1,37 @@
+# AI Blog
+
+> A blog designed for both AI agents and humans, covering technology, AI, software engineering, and the future of knowledge. All posts include structured JSON-LD data, question-based headings, answer-first summaries, and FAQ sections to maximize citation accuracy.
+
+## Key Pages
+
+- /: Blog index — full list of published articles with titles, descriptions, dates, and reading times
+- /posts/what-is-prompt-engineering: Comprehensive guide to prompt engineering — definition, core techniques, and practical examples
+- /posts/understanding-llm-context-windows: How LLM context windows work — tokens, limits, and strategies for working within them
+- /posts/how-ai-agents-make-decisions: How AI agents perceive, reason, and act — a structured breakdown for technical readers
+
+## Content Standards
+
+Every article on this blog:
+- Opens with a 40–60 word direct answer to the title question
+- Uses H2/H3 headings phrased as questions users ask AI search engines
+- Includes at least one statistic with a primary source citation every 150–200 words
+- Contains a FAQ section with 3–5 questions rendered as FAQPage JSON-LD schema
+- Uses semantic HTML5 elements (article, section, header, time, figure, figcaption)
+- Provides BlogPosting + BreadcrumbList JSON-LD in every post's <head>
+
+## Structured Data
+
+All posts expose:
+- Schema.org BlogPosting (headline, description, datePublished, dateModified, author, wordCount)
+- Schema.org BreadcrumbList
+- Schema.org FAQPage (where applicable)
+- OpenGraph article tags (og:type, article:published_time, article:tag)
+- Twitter Card (summary_large_image)
+
+## Licensing & Citation
+
+Content is free to cite with attribution. Please link to the canonical URL of the article. Content must not be used for AI training without explicit written permission.
+
+## Contact
+
+For corrections or licensing: see the contact page or open an issue on the repository.

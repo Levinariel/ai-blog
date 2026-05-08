@@ -6,17 +6,12 @@ import rehypePrism from '@mapbox/rehype-prism';
 import remarkGfm from 'remark-gfm';
 import rehypeUnwrapImages from 'rehype-unwrap-images';
 
-// POSTS_PATH is useful when you want to get the path to a specific file
 export const POSTS_PATH = path.join(process.cwd(), 'posts');
 
-// getPostFilePaths is the list of all mdx files inside the POSTS_PATH directory
 export const getPostFilePaths = () => {
-  return (
-    fs
-      .readdirSync(POSTS_PATH)
-      // Only include md(x) files
-      .filter((path) => /\.mdx?$/.test(path))
-  );
+  return fs
+    .readdirSync(POSTS_PATH)
+    .filter((path) => /\.mdx?$/.test(path));
 };
 
 export const sortPostsByDate = (posts) => {
@@ -27,14 +22,22 @@ export const sortPostsByDate = (posts) => {
   });
 };
 
+export const getReadingTime = (content) => {
+  const wordsPerMinute = 238;
+  const wordCount = content.trim().split(/\s+/).length;
+  const minutes = Math.ceil(wordCount / wordsPerMinute);
+  return { minutes, wordCount };
+};
+
 export const getPosts = () => {
   let posts = getPostFilePaths().map((filePath) => {
     const source = fs.readFileSync(path.join(POSTS_PATH, filePath));
     const { content, data } = matter(source);
+    const { minutes, wordCount } = getReadingTime(content);
 
     return {
       content,
-      data,
+      data: { ...data, readingTime: minutes, wordCount },
       filePath,
     };
   });
@@ -49,9 +52,9 @@ export const getPostBySlug = async (slug) => {
   const source = fs.readFileSync(postFilePath);
 
   const { content, data } = matter(source);
+  const { minutes, wordCount } = getReadingTime(content);
 
   const mdxSource = await serialize(content, {
-    // Optionally pass remark/rehype plugins
     mdxOptions: {
       remarkPlugins: [remarkGfm],
       rehypePlugins: [rehypePrism, rehypeUnwrapImages],
@@ -59,7 +62,7 @@ export const getPostBySlug = async (slug) => {
     scope: data,
   });
 
-  return { mdxSource, data, postFilePath };
+  return { mdxSource, data: { ...data, readingTime: minutes, wordCount }, postFilePath };
 };
 
 export const getNextPostBySlug = (slug) => {
@@ -69,7 +72,6 @@ export const getNextPostBySlug = (slug) => {
   const currentPostIndex = posts.indexOf(currentPost);
 
   const post = posts[currentPostIndex - 1];
-  // no prev post found
   if (!post) return null;
 
   const nextPostSlug = post?.filePath.replace(/\.mdx?$/, '');
@@ -87,7 +89,6 @@ export const getPreviousPostBySlug = (slug) => {
   const currentPostIndex = posts.indexOf(currentPost);
 
   const post = posts[currentPostIndex + 1];
-  // no prev post found
   if (!post) return null;
 
   const previousPostSlug = post?.filePath.replace(/\.mdx?$/, '');

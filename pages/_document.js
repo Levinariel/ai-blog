@@ -9,11 +9,11 @@ class MyDocument extends Document {
     return (
       <Html lang="en" className="theme-compiled">
         <Head>
+          <meta charSet="utf-8" />
+          <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
           <style>{`:root{${cssVars}}`}</style>
         </Head>
-        <body
-          className={`antialiased text-lg bg-white dark:bg-gray-900 dark:text-white leading-base`}
-        >
+        <body className="antialiased text-lg bg-white dark:bg-gray-900 dark:text-white leading-base">
           <Main />
           <NextScript />
         </body>
